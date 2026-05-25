@@ -8,13 +8,13 @@
 
 Upload images, videos, audio and documents through a friendly web UI or a clean public API — get a permanent CDN link back in milliseconds.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-cdn.giftedtech.co.ke-brightgreen?style=for-the-badge)](https://cdn.giftedtech.co.ke)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-cdn.gifted.co.ke-brightgreen?style=for-the-badge)](https://cdn.gifted.co.ke)
 [![Version](https://img.shields.io/badge/version-1.2.6-blue?style=for-the-badge)](./package.json)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Cloudflare R2](https://img.shields.io/badge/Storage-Cloudflare%20R2-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/products/r2/)
 [![License](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](#-license)
 
-[Live Demo](https://cdn.giftedtech.co.ke) • [API Docs](https://cdn.giftedtech.co.ke/docs) • [Report Bug](https://github.com/mauricegift/gifted-cdn/issues) • [Contact](https://cdn.giftedtech.co.ke/contact)
+[Live Demo](https://cdn.gifted.co.ke) • [API Docs](https://cdn.gifted.co.ke/docs) • [Report Bug](https://github.com/mauricegift/gifted-cdn/issues) • [Contact](https://cdn.gifted.co.ke/contact)
 
 </div>
 
@@ -144,10 +144,10 @@ It's perfect for:
 
 | Page | URL |
 | --- | --- |
-| Upload UI | <https://cdn.giftedtech.co.ke> |
-| API Docs | <https://cdn.giftedtech.co.ke/docs> |
-| Contact | <https://cdn.giftedtech.co.ke/contact> |
-| Delete UI | <https://cdn.giftedtech.co.ke/delete> |
+| Upload UI | <https://cdn.gifted.co.ke> |
+| API Docs | <https://cdn.gifted.co.ke/docs> |
+| Contact | <https://cdn.gifted.co.ke/contact> |
+| Delete UI | <https://cdn.gifted.co.ke/delete> |
 
 ---
 
@@ -375,7 +375,7 @@ sudo certbot --nginx -d cdn.yourdomain.com
 ## 📡 API Reference
 
 > Base URL (your deployment): `https://cdn.yourdomain.com`
-> Live demo base URL: `https://cdn.giftedtech.co.ke`
+> Live demo base URL: `https://cdn.gifted.co.ke`
 
 ### 🔼 Upload a File — `POST /api/upload.php`
 
@@ -391,7 +391,7 @@ Public endpoint — no CAPTCHA. Use it from scripts, bots, mobile apps.
 #### cURL example
 
 ```bash
-curl -X POST https://cdn.giftedtech.co.ke/api/upload.php \
+curl -X POST https://cdn.gifted.co.ke/api/upload.php \
   -F "file=@/path/to/photo.jpg" \
   -F "deleteKey=my-secret-key-123"
 ```
@@ -403,7 +403,7 @@ const form = new FormData();
 form.append('file', fileInput.files[0]);
 form.append('deleteKey', 'my-secret-key-123'); // optional
 
-const res = await fetch('https://cdn.giftedtech.co.ke/api/upload.php', {
+const res = await fetch('https://cdn.gifted.co.ke/api/upload.php', {
   method: 'POST',
   body: form
 });
@@ -418,7 +418,7 @@ import requests
 
 with open('photo.jpg', 'rb') as f:
     r = requests.post(
-        'https://cdn.giftedtech.co.ke/api/upload.php',
+        'https://cdn.gifted.co.ke/api/upload.php',
         files={'file': f},
         data={'deleteKey': 'my-secret-key-123'},  # optional
     )
@@ -436,7 +436,7 @@ print(r.json()['url'])
   "name": "Xy3-photo.jpg",
   "path": "image/Xy3-photo.jpg",
   "modified": "May 17, 2025 1:49 PM",
-  "url": "https://files.giftedtech.co.ke/image/Xy3-photo.jpg",
+  "url": "https://files.giftedtech.top/image/Xy3-photo.jpg",
   "_id": "664a0b2f9c6e4e4f0c1a2b3c",
   "createdAt": "2025-05-17T10:49:00.000Z",
   "deleteKey": "my-secret-key-123"
@@ -455,7 +455,7 @@ Removes the file from R2 **and** the database. Requires the same `deleteKey` use
 #### cURL example
 
 ```bash
-curl -X DELETE https://cdn.giftedtech.co.ke/api/delete.php \
+curl -X DELETE https://cdn.gifted.co.ke/api/delete.php \
   -H "Content-Type: application/json" \
   -d '{"fileName":"Xy3-photo.jpg","deleteKey":"my-secret-key-123"}'
 ```
@@ -463,7 +463,7 @@ curl -X DELETE https://cdn.giftedtech.co.ke/api/delete.php \
 #### JavaScript
 
 ```js
-const res = await fetch('https://cdn.giftedtech.co.ke/api/delete.php', {
+const res = await fetch('https://cdn.gifted.co.ke/api/delete.php', {
   method: 'DELETE',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
@@ -501,7 +501,7 @@ console.log(await res.json());
 Returns the metadata for an existing file (path = `image/Xy3-photo.jpg`, etc.).
 
 ```bash
-curl https://cdn.giftedtech.co.ke/file/image%2FXy3-photo.jpg
+curl https://files.giftedtech.top/file/image%2FXy3-photo.jpg
 ```
 
 ### 📨 Contact Form — `POST /api/sendMessage.php`
@@ -688,11 +688,11 @@ MIT © 2024 - Present  Maurice Gift / GiftedTech
 
 **Maurice Gift** — *Founder, GiftedTech*
 
-- 🌐 Website: <https://me.giftedtech.co.ke>
-- 🚀 Live CDN: <https://cdn.giftedtech.co.ke>
+- 🌐 Website: <https://me.gifted.co.ke>
+- 🚀 Live CDN: <https://cdn.gifted.co.ke>
 - 💼 GitHub: [@mauricegift](https://github.com/mauricegift)
-- 📧 Email: [founder@giftedtech.co.ke](mailto:founder@giftedtech.co.ke)
-- 💬 Need help? Use the [contact form](https://cdn.giftedtech.co.ke/contact)
+- 📧 Email: [founder@giftedtech.co.ke](mailto:maurice@gifted.co.ke)
+- 💬 Need help? Use the [contact form](https://cdn.gifted.co.ke/contact)
 
 ---
 
