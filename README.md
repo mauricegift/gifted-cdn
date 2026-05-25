@@ -691,7 +691,7 @@ MIT © 2024 - Present  Maurice Gift / GiftedTech
 - 🌐 Website: <https://me.gifted.co.ke>
 - 🚀 Live CDN: <https://cdn.gifted.co.ke>
 - 💼 GitHub: [@mauricegift](https://github.com/mauricegift)
-- 📧 Email: [founder@giftedtech.co.ke](mailto:maurice@gifted.co.ke)
+- 📧 Email: [maurice@gifted.co.ke](mailto:maurice@gifted.co.ke)
 - 💬 Need help? Use the [contact form](https://cdn.gifted.co.ke/contact)
 
 ---
