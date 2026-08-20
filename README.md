@@ -2,7 +2,7 @@
 
 <img src="https://telegra.ph/file/c2a4d8d65722553da4c89.jpg" alt="Gifted CDN Logo" width="120" style="border-radius:50%"/>
 
-# 🎁 Gifted CDN
+# Gifted CDN
 
 **A blazing-fast, self-hosted file CDN built on Cloudflare R2 + MongoDB + Express.**
 
@@ -190,26 +190,26 @@ This installs every package listed in `package.json` (Express, MongoDB driver, A
 
 Cloudflare R2 is where your actual files will live. It's S3-compatible and **free for up to 10 GB** with no egress fees.
 
-1. Sign in to your **Cloudflare Dashboard** → in the left sidebar click **R2 Object Storage**.
-2. Click **Create bucket**.
+1. Sign in to your **Cloudflare Dashboard** → in the left sidebar click **R2 Object Storage** or just serach for it.
+2. Add payment method then lick **Create bucket**.
    - **Bucket name:** anything you like, e.g. `files`
    - **Location:** *Automatic* (or pick the region closest to your users)
    - Click **Create bucket**.
 3. Open the bucket → go to the **Settings** tab.
 4. Scroll to **Public access** → click **Connect Domain** and choose either:
    - A subdomain you own (e.g. `files.yourdomain.com`) — recommended; OR
-   - The free `r2.dev` URL Cloudflare gives you.
+   - The free `r2.dev` URL Cloudflare gives you (not permanent for file access).
 5. Note the **Public Access URL** (we'll use this as `CF_BUCKET_DOMAIN`).
-6. Now go back to **R2 Overview** → click **Manage R2 API Tokens** (top-right) → **Create API token**.
-   - **Permissions:** *Object Read & Write*
-   - **Specify bucket:** select the bucket you just created
-   - Click **Create API Token**
+6. Now go back to **R2 Overview** → click **Manage R2 API Tokens** (top-right or from bottom) → **Create Account API token**.
+   - **Permissions:** *Object Read & Write or Admin Read & Write(Whatever you prefer)*
+   - **Specify bucket:** select the bucket you just created or don;t specify for all access
+   - Click **Create Account API Token**
 7. Copy and save:
    - **Access Key ID** → `CF_ACCESS_KEY_ID`
    - **Secret Access Key** → `CF_SECRET_ACCESS_KEY`
    - **Endpoint URL** (looks like `https://<account-id>.r2.cloudflarestorage.com`) → `CF_BUCKET_API_ENDPOINT`
 
-> ⚠️ The Secret Access Key is shown **only once**. Save it somewhere safe immediately.
+> The Secret Access Key is shown **only once**. Save it somewhere safe immediately.
 
 ### 4️⃣ Set Up MongoDB (free Atlas cluster)
 
@@ -436,7 +436,7 @@ print(r.json()['url'])
   "name": "Xy3-photo.jpg",
   "path": "image/Xy3-photo.jpg",
   "modified": "May 17, 2025 1:49 PM",
-  "url": "https://files.giftedtech.top/image/Xy3-photo.jpg",
+  "url": "https://files.solnets.indevs.in/image/Xy3-photo.jpg",
   "_id": "664a0b2f9c6e4e4f0c1a2b3c",
   "createdAt": "2025-05-17T10:49:00.000Z",
   "deleteKey": "my-secret-key-123"
@@ -501,7 +501,7 @@ console.log(await res.json());
 Returns the metadata for an existing file (path = `image/Xy3-photo.jpg`, etc.).
 
 ```bash
-curl https://files.giftedtech.top/file/image%2FXy3-photo.jpg
+curl https://files.solnets.indevs.in/file/image%2FXy3-photo.jpg
 ```
 
 ### 📨 Contact Form — `POST /api/sendMessage.php`
@@ -679,7 +679,7 @@ Please run `npm run lint` and `npm run format` before submitting.
 This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
 
 ```
-MIT © 2024 - Present  Maurice Gift / GiftedTech
+MIT © 2024 - 2026  Maurice Gift / GiftedTech
 ```
 
 ---
@@ -691,7 +691,7 @@ MIT © 2024 - Present  Maurice Gift / GiftedTech
 - 🌐 Website: <https://me.gifted.co.ke>
 - 🚀 Live CDN: <https://cdn.gifted.co.ke>
 - 💼 GitHub: [@mauricegift](https://github.com/mauricegift)
-- 📧 Email: [maurice@gifted.co.ke](mailto:maurice@gifted.co.ke)
+- 📧 Email: [founder@giftedtech.co.ke](mailto:maurice@gifted.co.ke)
 - 💬 Need help? Use the [contact form](https://cdn.gifted.co.ke/contact)
 
 ---
