@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://telegra.ph/file/c2a4d8d65722553da4c89.jpg" alt="Gifted CDN Logo" width="120" style="border-radius:50%"/>
+<img src="https://files.gifted.co.ke/image/gifted-cdn.png" alt="Gifted CDN Logo" width="120" style="border-radius:50%"/>
 
 # Gifted CDN
 
