@@ -7,48 +7,27 @@ const connectDB = require('./db');
 const config = require('../config');
 const multer = require('multer');
 const FormData = require('form-data');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const winston = require('winston');
+const helmet = require('helmet');
+const crypto = require('crypto');
+const mongoose = require('mongoose');
+const { makeId, sanitizeFilename, parseMimeTypes, timingSafeEqualString } = require('./utils');
 const { uploadFile, getFileUrl, deleteFile } = require('./client');
 
 const app = express();
-
-function makeId() {
-  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
-  const length = Math.floor(Math.random() * 4) + 2; // Random length between 2 and 4
-  
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * characters.length);
-    result += characters.charAt(randomIndex);
-  }
-  
-  return result;
-}
 
 // Logger 
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.json(),
-  transports: [
-    new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
-    new winston.transports.File({ filename: 'logs/combined.log' })
-  ]
+  transports: [new winston.transports.Console({ format: winston.format.simple() })]
 });
 
-if (process.env.NODE_ENV !== 'production') {
-  logger.add(new winston.transports.Console({
-    format: winston.format.simple()
-  }));
-}
-
-function parseMimeTypes(mimeString) {
-  try {
-    return JSON.parse(mimeString.replace(/'/g, '"'));
-  } catch (e) {
-    logger.error('Error parsing MIME types:', e);
-    return [];
-  }
+if (process.env.LOG_TO_FILE === '1') {
+  fs.mkdirSync('logs', { recursive: true });
+  logger.add(new winston.transports.File({ filename: 'logs/error.log', level: 'error' }));
+  logger.add(new winston.transports.File({ filename: 'logs/combined.log' }));
 }
 
 const ALLOWED_MIME_TYPES = [
@@ -72,23 +51,34 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(express.json({ limit: '1mb' }));
 app.set('trust proxy', 1);
 app.set('json spaces', 2);
-app.use(express.urlencoded({ extended: true })); 
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.static(path.join(__dirname, '../public'), {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    else res.setHeader('Cache-Control', 'public, max-age=3600');
+  }
+}));
 
 const uploadLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 10, // 10 uploads/reqs per ip per 1 min
-  message: 'Too many upload attempts, please try again later'
+  message: 'Too many upload attempts, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false
 });
+const contactLimiter = rateLimit({ windowMs: 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false, message: { ok: false, error: 'Too many messages, please try again later' } });
+const deleteLimiter = rateLimit({ windowMs: 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many delete attempts, please try again later' } });
 
 const storage = multer.memoryStorage();
 const upload = multer({ 
   storage: storage,
   limits: {
-    fileSize: 100 * 1024 * 1024 
+    fileSize: 100 * 1024 * 1024,
+    files: 1
   }
 });
 
@@ -105,12 +95,14 @@ const verifyTurnstile = async (req, res, next) => {
       `${config.cfTurnstileApiUrl}/turnstile/v0/siteverify`,
       new URLSearchParams({
         secret: config.cfTurnstileSecret,
-        response: turnstileToken
+        response: turnstileToken,
+        remoteip: req.ip
       }),
       {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
+        timeout: 10000,
       }
     );
 
@@ -150,9 +142,18 @@ const validateFile = (req, res, next) => {
 connectDB();
 
 
-app.post('/api/sendMessage.php', upload.single('file'), async (req, res) => {
+app.get('/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, service: 'gifted-cdn', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', uptime: Math.round(process.uptime()) });
+});
+
+app.post('/api/sendMessage.php', contactLimiter, upload.single('file'), async (req, res) => {
   const { name, email, phone, message } = req.body;
   const file = req.file;
+  if (!name || !message || String(name).length > 100 || String(message).length > 4000 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return res.status(400).json({ ok: false, error: 'Name, a valid email and a message (max 4000 characters) are required.' });
+  }
+  if (!config.botToken || !config.chatId) return res.status(503).json({ ok: false, error: 'Contact form is not configured.' });
 
   try {
     const text = `NEW MESSAGE FROM CDN CONTACT FORM:\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`;
@@ -170,7 +171,8 @@ app.post('/api/sendMessage.php', upload.single('file'), async (req, res) => {
         `${config.telegramApiUrl}/bot${config.botToken}/sendDocument`,
         formData,
         {
-          headers: formData.getHeaders()
+          headers: formData.getHeaders(),
+          timeout: 15000
         }
       );
 
@@ -183,7 +185,7 @@ app.post('/api/sendMessage.php', upload.single('file'), async (req, res) => {
       const response = await axios.post(`${config.telegramApiUrl}/bot${config.botToken}/sendMessage`, {
         chat_id: config.chatId,
         text: text
-      });
+      }, { timeout: 10000 });
 
       if (response.data.ok) {
         res.json({ ok: true });
@@ -205,14 +207,11 @@ app.post('/giftedUpload.php', uploadLimiter, upload.single('file'), verifyTurnst
       return res.status(400).json({ error: 'No file selected' });
     }
 
-    const uniqueFilename = `${makeId()}${req.file.originalname}`;
+    let uniqueFilename = `${makeId(8)}-${sanitizeFilename(req.file.originalname)}`;
     logger.info(`Processing upload for file: ${uniqueFilename}`);
 
-    const existingFile = await File.findOne({ name: uniqueFilename });
-    if (existingFile) {
-      logger.info(`File already exists, deleting previous version: ${uniqueFilename}`);
-      await deleteFile(existingFile.path);
-      await File.deleteOne({ _id: existingFile._id });
+    for (let attempt = 0; attempt < 5 && await File.exists({ name: uniqueFilename }); attempt++) {
+      uniqueFilename = `${makeId(8)}-${sanitizeFilename(req.file.originalname)}`;
     }
 
     const fileInfo = await uploadFile(
@@ -229,7 +228,7 @@ app.post('/giftedUpload.php', uploadLimiter, upload.single('file'), verifyTurnst
       mimetype: fileInfo.mimetype,
       storageClass: fileInfo.storageClass,
       modified: fileInfo.modified,
-      deleteKey: req.body.deleteKey 
+      deleteKey: req.body.deleteKey ? `sha256:${crypto.createHash('sha256').update(String(req.body.deleteKey)).digest('hex')}` : null
     });
 
     await fileDoc.save();
@@ -239,7 +238,7 @@ app.post('/giftedUpload.php', uploadLimiter, upload.single('file'), verifyTurnst
       ...fileInfo,
       _id: fileDoc._id,
       createdAt: fileDoc.createdAt,
-      deleteKey: fileDoc.deleteKey 
+      deleteKey: req.body.deleteKey || null
     });
 
   } catch (error) {
@@ -257,14 +256,11 @@ app.post('/api/upload.php', uploadLimiter, upload.single('file'), /*verifyTurnst
       return res.status(400).json({ error: 'No file selected' });
     }
 
-    const uniqueFilename = `${makeId()}${req.file.originalname}`;
+    let uniqueFilename = `${makeId(8)}-${sanitizeFilename(req.file.originalname)}`;
     logger.info(`Processing upload for file: ${uniqueFilename}`);
 
-    const existingFile = await File.findOne({ name: uniqueFilename });
-    if (existingFile) {
-      logger.info(`File already exists, deleting previous version: ${uniqueFilename}`);
-      await deleteFile(existingFile.path);
-      await File.deleteOne({ _id: existingFile._id });
+    for (let attempt = 0; attempt < 5 && await File.exists({ name: uniqueFilename }); attempt++) {
+      uniqueFilename = `${makeId(8)}-${sanitizeFilename(req.file.originalname)}`;
     }
 
     const fileInfo = await uploadFile(
@@ -281,7 +277,7 @@ app.post('/api/upload.php', uploadLimiter, upload.single('file'), /*verifyTurnst
       mimetype: fileInfo.mimetype,
       storageClass: fileInfo.storageClass,
       modified: fileInfo.modified,
-      deleteKey: req.body.deleteKey 
+      deleteKey: req.body.deleteKey ? `sha256:${crypto.createHash('sha256').update(String(req.body.deleteKey)).digest('hex')}` : null
     });
 
     await fileDoc.save();
@@ -291,7 +287,7 @@ app.post('/api/upload.php', uploadLimiter, upload.single('file'), /*verifyTurnst
       ...fileInfo,
       _id: fileDoc._id,
       createdAt: fileDoc.createdAt,
-      deleteKey: fileDoc.deleteKey 
+      deleteKey: req.body.deleteKey || null
     });
 
   } catch (error) {
@@ -302,7 +298,7 @@ app.post('/api/upload.php', uploadLimiter, upload.single('file'), /*verifyTurnst
 
 
 app.route('/api/delete.php')
-  .delete(async (req, res) => {
+  .delete(deleteLimiter, async (req, res) => {
     try {
       const { fileName, deleteKey } = req.body;
       
@@ -321,7 +317,13 @@ app.route('/api/delete.php')
         logger.warn(`Attempt to delete file without delete key: ${fileName}`);
         return res.status(403).json({ error: 'File Cannot be Deleted (no delete key was set)' });
       }
-      if (fileDoc.deleteKey !== deleteKey) {
+      const expectedKey = fileDoc.deleteKey.startsWith('sha256:')
+        ? fileDoc.deleteKey.slice(7)
+        : fileDoc.deleteKey;
+      const providedKey = fileDoc.deleteKey.startsWith('sha256:')
+        ? crypto.createHash('sha256').update(String(deleteKey || '')).digest('hex')
+        : String(deleteKey || '');
+      if (!timingSafeEqualString(expectedKey, providedKey)) {
         logger.warn(`Invalid delete key provided for file: ${fileName}`);
         return res.status(403).json({ error: 'Invalid delete key' });
       }
@@ -372,6 +374,16 @@ app.route('/file/:filename')
       res.status(500).json({ error: error.message });
     }
   });
+
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    return res.status(status).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File too large' : err.message });
+  }
+  logger.error('Unhandled error:', err);
+  return res.status(500).json({ error: 'Internal Server Error' });
+});
 
 app.listen(config.port, () => {
   logger.info(`Server running on port ${config.port}`);

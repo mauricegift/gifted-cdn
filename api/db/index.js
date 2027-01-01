@@ -3,25 +3,17 @@ mongoose.set('strictQuery', false);
 const config = require('../../config');
 
 const connectDB = async () => {
+  if (!config.mongoUri) {
+    console.error('MONGO_URI is not set; database features are disabled');
+    return;
+  }
+  mongoose.connection.on('error', (error) => console.error('DB connection error:', error));
   try {
-    mongoose.connect(config.mongoUri)
-  .then(() => console.log('Database Connected ✅'))
-  .catch(err => console.error('DB connection error:', err));
-    
-    const db = mongoose.connection;
-    
-    db.on('error', (error) => {
-      console.error('DB connection error:', error);
-    });
-    
-    db.once('open', () => {
-      console.log('DB Connection Established');
-    });
-    
+    await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+    console.log('Database Connected');
   } catch (err) {
-    console.error('Failed to connect to DB', err);
-    process.exit(1); 
+    console.error('Failed to connect to DB:', err.message);
   }
 };
 
-module.exports = connectDB; 
+module.exports = connectDB;

@@ -1,5 +1,5 @@
-require('dotenv').config();
 const config = require('../../config');
+const { parseMimeTypes, sanitizeFilename } = require('../utils');
 const { 
     S3Client, 
     PutObjectCommand, 
@@ -20,16 +20,6 @@ const r2 = new S3Client({
 // Bucket Configuration
 const BUCKET_NAME = config.cfBucketName;
 const BUCKET_DOMAIN = config.cfBucketDomain;
-
-// Parse MIME types from strings to arrays
-function parseMimeTypes(mimeString) {
-  try {
-    return JSON.parse(mimeString.replace(/'/g, '"'));
-  } catch (e) {
-    console.error('Error parsing MIME types:', e);
-    return [];
-  }
-}
 
 // Content Type to Folder Mapping
 const FOLDER_MAP = {
@@ -103,9 +93,7 @@ async function getFileMetadata(filePath) {
 // Upload file with folder organization
 async function uploadFile(originalFileName, fileBuffer, contentType) {
   const folder = getFolderForContentType(contentType);
-  const cleanName = originalFileName
-    .replace(/\s+/g, '-')
-    .replace(/[^a-zA-Z0-9-._]/g, '');
+  const cleanName = sanitizeFilename(originalFileName);
   const filePath = `${folder}/${cleanName}`;
 
   await r2.send(new PutObjectCommand({
@@ -113,7 +101,7 @@ async function uploadFile(originalFileName, fileBuffer, contentType) {
     Key: filePath,
     Body: fileBuffer,
     ContentType: contentType,
-    ACL: 'public-read'
+    CacheControl: 'public, max-age=31536000, immutable'
   }));
 
   return getFileMetadata(filePath);

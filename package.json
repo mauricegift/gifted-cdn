@@ -1,13 +1,13 @@
 {
   "name": "gifted-cdn",
-  "version": "1.2.6",
+  "version": "1.3.0",
   "description": "File management service using cloudflare r2 object storage via AWS s3-client sdk",
   "main": "./api/index.js",
   "scripts": {
     "start": "node ./api/index.js",
     "dev": "nodemon ./api/index.js",
-    "test": "jest --verbose",
-    "lint": "eslint .",
+    "test": "node --test",
+    "lint": "node --check api/index.js && node --check api/client/index.js && node --check api/utils.js && node --check config.js",
     "format": "prettier --write .",
     "pm2:start": "pm2 start ./api/index.js --name gifted-cdn",
     "pm2:stop": "pm2 stop gifted-cdn",
@@ -23,23 +23,25 @@
     "pm2:install": "npm install pm2 -g"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "*",
-    "axios": "*",
-    "cors": "*",
-    "pm2": "latest",
-    "dotenv": "*",
-    "express": "*",
-    "express-rate-limit": "*",
-    "form-data": "*",
-    "helmet": "*",
-    "mongoose": "*",
-    "multer": "*",
-    "winston": "*"
+    "@aws-sdk/client-s3": "^3.1200.0",
+    "axios": "^1.23.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "form-data": "^4.0.7",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.14.2",
+    "multer": "^2.5.0",
+    "pm2": "^7.1.4",
+    "winston": "^3.19.0"
   },
   "devDependencies": {
-    "eslint": "*",
-    "jest": "*",
-    "nodemon": "*",
-    "prettier": "*"
+    "eslint": "^10.17.0",
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.15",
+    "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

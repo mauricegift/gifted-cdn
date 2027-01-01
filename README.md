@@ -9,7 +9,7 @@
 Upload images, videos, audio and documents through a friendly web UI or a clean public API — get a permanent CDN link back in milliseconds.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-cdn.gifted.co.ke-brightgreen?style=for-the-badge)](https://cdn.gifted.co.ke)
-[![Version](https://img.shields.io/badge/version-1.2.6-blue?style=for-the-badge)](./package.json)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue?style=for-the-badge)](./package.json)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Cloudflare R2](https://img.shields.io/badge/Storage-Cloudflare%20R2-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/products/r2/)
 [![License](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](#-license)
@@ -436,7 +436,7 @@ print(r.json()['url'])
   "name": "Xy3-photo.jpg",
   "path": "image/Xy3-photo.jpg",
   "modified": "May 17, 2025 1:49 PM",
-  "url": "https://files.solnets.indevs.in/image/Xy3-photo.jpg",
+  "url": "https://files.gifted.co.ke/image/Xy3-photo.jpg",
   "_id": "664a0b2f9c6e4e4f0c1a2b3c",
   "createdAt": "2025-05-17T10:49:00.000Z",
   "deleteKey": "my-secret-key-123"
@@ -501,7 +501,7 @@ console.log(await res.json());
 Returns the metadata for an existing file (path = `image/Xy3-photo.jpg`, etc.).
 
 ```bash
-curl https://files.solnets.indevs.in/file/image%2FXy3-photo.jpg
+curl https://files.gifted.co.ke/file/image%2FXy3-photo.jpg
 ```
 
 ### 📨 Contact Form — `POST /api/sendMessage.php`
@@ -573,7 +573,7 @@ gifted-cdn/
 | `PORT` | ❌ | `5000` | Port the Express server listens on |
 | `CF_REGION` | ❌ | `auto` | R2 region — leave as `auto` |
 | `CF_BUCKET_NAME` | ✅ | `files` | Your Cloudflare R2 bucket name |
-| `CF_BUCKET_DOMAIN` | ✅ | `files.giftedtech.co.ke` | Public domain bound to your R2 bucket (no `https://`) |
+| `CF_BUCKET_DOMAIN` | ✅ | `files.gifted.co.ke` | Public domain bound to your R2 bucket (no `https://`) |
 | `CF_BUCKET_API_ENDPOINT` | ✅ | — | R2 S3 endpoint (`https://<acct>.r2.cloudflarestorage.com`) |
 | `CF_ACCESS_KEY_ID` | ✅ | — | R2 API access key id |
 | `CF_SECRET_ACCESS_KEY` | ✅ | — | R2 API secret access key |
@@ -703,3 +703,7 @@ MIT © 2024 - 2026  Maurice Gift / GiftedTech
 Made with ❤️ in Kenya 🇰🇪
 
 </div>
+
+## Health check
+
+`GET /health` returns service status and uptime as JSON (no-store). Added in v1.3.0, together with pinned dependencies, security headers, collision-safe filenames and rate-limited delete/contact endpoints. Existing upload/delete URLs and response fields are unchanged.
